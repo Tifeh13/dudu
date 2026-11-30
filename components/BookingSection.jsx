@@ -553,10 +553,20 @@ export default function BookingSection() {
           </div>
         );
 
-      case 'gele':
+      case 'gele': {
+        const groupSize = Number(values.people) || 1;
+        const groupLabel =
+          groupSize >= 5
+            ? '5+ people'
+            : `${groupSize} ${groupSize === 1 ? 'person' : 'people'}`;
         return (
           <div>
-            <div className="flex flex-wrap gap-2">
+            <p className="text-[10px] uppercase tracking-label text-ink-muted">
+              {groupSize === 1
+                ? 'This booking is for 1 person'
+                : `This booking is for ${groupLabel}`}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
               {Array.from({ length: maxGele + 1 }, (_, count) => {
                 const selected = Number(values.geleCount) === count;
                 return (
@@ -564,6 +574,11 @@ export default function BookingSection() {
                     key={count}
                     type="button"
                     aria-pressed={selected}
+                    aria-label={
+                      count === 0
+                        ? 'No gele'
+                        : `Gele for ${count} ${count === 1 ? 'person' : 'people'}`
+                    }
                     onClick={() => update('geleCount', count)}
                     className={`min-w-[64px] border px-4 py-3.5 text-sm transition-colors duration-300 ${
                       selected
@@ -582,6 +597,12 @@ export default function BookingSection() {
                 Gele is {formatNaira(pricing.gele.pricePerPerson)} per person and is never
                 discounted.
               </p>
+              {groupSize === 1 && (
+                <p>
+                  Only one person is booked, so gele is either added for them or left
+                  out. Add more people in step 3 to add gele for them too.
+                </p>
+              )}
               {Number(values.geleCount) > 0 && (
                 <p className="text-ink">
                   Gele subtotal: {formatNaira(totals.geleSubtotal)} · adds 30 minutes per
@@ -591,6 +612,7 @@ export default function BookingSection() {
             </div>
           </div>
         );
+      }
 
       case 'date': {
         const earlyMorning = isEarlyMorning(values.time);
